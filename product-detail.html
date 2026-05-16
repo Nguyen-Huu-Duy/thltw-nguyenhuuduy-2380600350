@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chi Tiết Hương Vị - THE ALLEY</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-light: #fdfbf7;
+      --bg-card: #ffffff;
+      --alley-brown: #6F4E37;
+      --alley-gold: #c5a059;
+      --text-main: #3d2f26;
+      --text-muted: #8e7d73;
+      --card-radius: 24px;
+      --border-color: rgba(111, 78, 55, 0.08);
+    }
+    body{
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-main);
+      padding-top: 100px;
+      opacity: 0;
+      animation: fadeInPage 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .navbar-custom{
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .navbar-custom .navbar-brand {
+      font-weight: 900;
+      color: var(--alley-brown);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar-custom .navbar-brand span { color: var(--alley-gold); font-size: 0.8rem; letter-spacing: 1px; }
+
+    .product-detail-card{
+      border-radius: var(--card-radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(111,78,55,0.03);
+    }
+
+    .img-perspective-container { perspective: 1200px; padding: 10px; }
+    .product-image{
+      width: 100%; height: 530px; object-fit: cover; display: block; border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(111,78,55,0.08); animation: floating3D 4s ease-in-out infinite;
+      transition: transform 0.5s;
+    }
+    .product-image:hover { transform: rotateY(-6deg) rotateX(3deg) scale(1.01); }
+
+    @keyframes floating3D {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .price{ font-size: 2.4rem; color: var(--alley-brown); font-weight: 900; }
+    .btn-qty{
+      width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; border: 1px solid var(--border-color); background: #fff; color: var(--text-main);
+      transition: all 0.2s; font-weight: 700;
+    }
+    .btn-qty:hover { border-color: var(--alley-gold); color: var(--alley-gold); }
+    #qty-input { background: #fff; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-size: 1.1rem; }
+
+    .back-link { color: var(--alley-gold); text-decoration: none; font-weight: 600; transition: transform 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+    .back-link:hover { transform: translateX(-4px); color: var(--alley-brown); }
+
+    .btn-action-primary { background: var(--alley-brown); color: #fff; font-weight: 700; text-transform: uppercase; padding: 16px 30px; border-radius: 30px; border: 0; transition: all 0.2s; letter-spacing: 1px; }
+    .btn-action-primary:hover { box-shadow: 0 6px 20px rgba(111, 78, 55, 0.25); transform: translateY(-2px); }
+    .btn-action-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; text-transform: uppercase; padding: 16px 30px; border-radius: 30px; transition: all 0.2s; }
+    .btn-action-secondary:hover { background: var(--bg-light); border-color: var(--alley-brown); }
+
+    .site-footer-modern { background-color: #ffffff; border-top: 1px solid var(--border-color); padding: 4rem 0 2rem 0; margin-top: 6rem; color: var(--text-muted); }
+    .site-footer-modern h6 { color: var(--alley-brown); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; }
+    .footer-bottom-border { border-top: 1px solid var(--border-color); padding-top: 2rem; margin-top: 3.5rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom py-3">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--alley-brown);"><path d="M12 4V2pxM12 4c-2 0-3.5 1-4.5 3M12 4c2 0 3.5 1 4.5 3M7.5 7C5.5 8.5 4 11 4 13c0 4 3.5 6 8 6s8-2 8-6c0-2-1.5-4.5-3.5-6M9 13.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2pxM15 13.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2pxM12 16v-1.5"/></svg>
+        THE ALLEY <span>IT'S TIME FOR TEA</span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row">
+      <div class="col-12 mb-4">
+        <a class="back-link" href="index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          QUAY LẠI MENU THƯỢNG HẠNG
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-12 col-lg-6">
+        <div class="img-perspective-container">
+          <img id="detail-img" class="product-image" src="" alt="Ly trà sữa chân thực">
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="product-detail-card p-5">
+          <h1 id="detail-title" class="h2 mb-2 fw-bold" style="color: var(--text-main);">Tên Thức Uống</h1>
+          <p class="small mb-4" style="color: var(--alley-gold); font-weight: 600; letter-spacing: 0.5px;">Dòng sản phẩm: <span id="detail-category">---</span> &bull; Trạng thái: Sẵn sàng phục vụ</p>
+          <hr style="border-color: var(--border-color);">
+          <p id="detail-desc" class="my-4" style="color: var(--text-main); font-size: 1rem; line-height: 1.7;">Đang đồng bộ hương vị truyền thống...</p>
+
+          <div class="d-flex align-items-center mb-5">
+            <div id="detail-price" class="price me-3">0đ</div>
+            <div class="small px-3 py-1 rounded-pill" style="background: rgba(197, 160, 89, 0.1); color: var(--alley-gold); font-size: 0.8rem; font-weight:700;">Chính hãng The Alley</div>
+          </div>
+
+          <div class="mb-5">
+            <label class="form-label small text-uppercase fw-bold" style="color: var(--text-muted); letter-spacing: 1px;">Số lượng ly đặt hàng</label>
+            <div class="d-flex align-items-center gap-3">
+              <button class="btn-qty" id="qty-decrease" type="button">&minus;</button>
+              <input id="qty-input" class="form-control text-center" type="number" value="1" min="1" max="10" style="width: 80px; font-weight:800; height: 44px;">
+              <button class="btn-qty" id="qty-increase" type="button">+</button>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3">
+            <button class="btn-action-primary flex-grow-1">Đặt mua ngay</button>
+            <button class="btn-action-secondary">Tùy chỉnh Topping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer-modern">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-12 col-md-4">
+          <h6 class="mb-3">Trụ sở The Alley</h6>
+          <ul style="list-style: none; padding-left: 0; font-size: 0.9rem; color: var(--text-muted);">
+            <li class="mb-2">Khu Đô Thị Sala, Đường Nguyễn Cơ Thạch, Quận 2, TP. Hồ Chí Minh</li>
+            <li class="mb-2">Hotline hỗ trợ: 1900 6868</li>
+            <li>Email: contact@thealley.com</li>
+          </ul>
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+          <h6 class="mb-3">Dịch vụ đặc quyền</h6>
+          <ul style="list-style: none; padding-left: 0; font-size: 0.88rem; line-height: 2;">
+            <li><a href="#" style="color: var(--text-muted); text-decoration: none;">Giao hàng siêu tốc trong 15 phút</a></li>
+            <li><a href="#" style="color: var(--text-muted); text-decoration: none;">Đảm bảo nhiệt độ đá tiêu chuẩn</a></li>
+          </ul>
+        </div>
+        <div class="col-12 col-sm-6 col-md-4">
+          <h6 class="mb-3">Thông Điệp Thương Hiệu</h6>
+          <p class="small text-muted" style="line-height: 1.6;">Mỗi ly trà tại The Alley là sự giao thoa hoàn hảo giữa nguồn nguyên liệu thiên nhiên chọn lọc và tình yêu trọn vẹn từ người pha chế.</p>
+        </div>
+      </div>
+      <div class="footer-bottom-border text-center small" style="color: var(--text-muted);">
+        &copy; 2026 THE ALLEY. Hệ thống phân phối Trà Sữa Cao Cấp Toàn Cầu.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const productData = localStorage.getItem('selectedProduct');
+      if (productData) {
+        const product = JSON.parse(productData);
+        document.getElementById('detail-img').src = product.img;
+        document.getElementById('detail-img').alt = product.title;
+        document.getElementById('detail-title').innerText = product.title;
+        document.getElementById('detail-category').innerText = product.category;
+        document.getElementById('detail-desc').innerText = product.desc;
+        document.getElementById('detail-price').innerText = product.price;
+      }
+    });
+
+    const dec = document.getElementById('qty-decrease');
+    const inc = document.getElementById('qty-increase');
+    const input = document.getElementById('qty-input');
+    dec.addEventListener('click', () => { if (parseInt(input.value) > 1) input.value = parseInt(input.value) - 1; });
+    inc.addEventListener('click', () => { if (parseInt(input.value) < 10) input.value = parseInt(input.value) + 1; });
+  </script>
+</body>
+</html>

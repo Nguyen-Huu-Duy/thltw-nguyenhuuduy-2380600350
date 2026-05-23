@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Hỗ trợ trực tuyến";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="shadow-deepClay p-4" style="border-radius: 32px; background: #ffffff; min-height: 500px; display: flex; flex-direction: column;">
+                <h3 class="clay-title text-dark mb-4 text-center">Tư vấn viên AutoPremium</h3>
+
+                <div id="chat-box" class="flex-grow-1 mb-3 p-3" style="background: #F5F2FA; border-radius: 20px; height: 350px; overflow-y: auto;">
+                    <div class="d-flex mb-3">
+                        <div class="bg-white p-3 shadow-sm" style="border-radius: 15px; border-bottom-left-radius: 0; max-width: 80%;">
+                            Chào bạn! Tôi có thể giúp gì cho bạn về bộ sưu tập siêu xe hôm nay?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="message-input" class="form-control border-0 shadow-clayPressed" placeholder="Nhập tin nhắn..." style="border-radius: 15px; padding: 15px;">
+                    <button id="send-btn" class="btn btn-primary ms-2 shadow-clayButton" style="border-radius: 15px; background: #6D28D9; border: none;">Gửi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sendBtn = document.getElementById('send-btn');
+    const input = document.getElementById('message-input');
+    const chatBox = document.getElementById('chat-box');
+
+    function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Hiển thị tin nhắn người dùng
+        chatBox.innerHTML += `
+                <div class="d-flex mb-3 justify-content-end">
+                    <div class="bg-primary text-white p-3 shadow-sm" style="border-radius: 15px; border-bottom-right-radius: 0; max-width: 80%;">
+                        ${message}
+                    </div>
+                </div>`;
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+        input.value = '';
+
+        // Gửi tới Controller
+        fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'message=' + encodeURIComponent(message)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    chatBox.innerHTML += `
+                        <div class="d-flex mb-3">
+                            <div class="bg-white p-3 shadow-sm" style="border-radius: 15px; border-bottom-left-radius: 0; max-width: 80%;">
+                                ${data.reply}
+                            </div>
+                        </div>`;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            });
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+</script>

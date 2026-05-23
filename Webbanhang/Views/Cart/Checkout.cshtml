@@ -1,0 +1,45 @@
+﻿@model Webbanhang.Models.Order
+<div class="container d-flex justify-content-center py-5 clay-container">
+    <div class="card shadow-panel border-0 p-4 p-md-5 bg-white" style="max-width: 580px; width: 100%; border-radius: 32px;">
+        <div class="text-center mb-4">
+            <h3 class="clay-hdr text-dark m-0">Hồ Sơ Đăng Ký Sở Hữu</h3>
+            <p class="text-muted small mt-1">Vui lòng điền thông tin chính xác để hoàn tất thủ tục bàn giao.</p>
+        </div>
+
+        <form id="orderForm" asp-action="Checkout" method="post">
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">Họ tên chủ sở hữu</label>
+                <input asp-for="CustomerName" class="form-control p-3 shadow-in" placeholder="NGUYỄN VĂN A" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">Số điện thoại</label>
+                <input asp-for="Phone" class="form-control p-3 shadow-in" placeholder="0901234567" required />
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-secondary">Địa chỉ bàn giao</label>
+                <textarea asp-for="Address" class="form-control p-3 shadow-in" rows="2" required></textarea>
+            </div>
+
+            <button type="button" id="confirmBtn" class="btn text-white w-100 py-3 border-0 shadow-sm" style="background: #6D28D9; border-radius: 14px; font-weight: 700;">
+                Xác nhận đăng ký mua xe
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        Swal.fire({
+            title: 'Xác nhận đặt xe?',
+            text: "Kiệt tác tốc độ đang chờ bạn xác nhận!",
+            icon: 'question',
+            confirmButtonColor: '#6D28D9',
+            confirmButtonText: 'Đồng ý'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('orderForm').submit();
+            }
+        });
+    });
+</script>

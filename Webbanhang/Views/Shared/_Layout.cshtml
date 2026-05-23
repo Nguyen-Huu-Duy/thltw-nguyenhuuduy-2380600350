@@ -1,0 +1,143 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AutoPremium</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="padding-top: 180px;">
+
+    <div class="clay-blob-container">
+        <div class="clay-blob blob-1" style="background-color: var(--clay-accent);"></div>
+        <div class="clay-blob blob-2" style="background-color: var(--clay-pink);"></div>
+        <div class="clay-blob blob-3" style="background-color: var(--clay-blue);"></div>
+    </div>
+
+    <header class="fixed-top px-3 pt-3">
+        <div class="container bg-white bg-opacity-80 shadow-deepClay border-0 py-3 px-4" style="border-radius: 32px; backdrop-filter: blur(15px);">
+            <div class="row align-items-center g-3">
+
+                <div class="col-lg-3 col-md-4 text-center text-md-start">
+                    <a class="navbar-brand d-inline-flex align-items-center gap-2 m-0" asp-controller="Product" asp-action="Index">
+                        <div class="bg-gradient-to-br p-2 text-white d-flex align-items-center justify-content-center shadow-clayButton btn-clay-interactive"
+                             style="background: linear-gradient(135deg, var(--clay-accent-light), var(--clay-accent)); border-radius: 16px; width: 42px; height: 42px;">
+                            <i class="bi bi-speedometer2 fs-5"></i>
+                        </div>
+                        <span class="clay-title fs-4 text-dark tracking-tight">AutoPremium</span>
+                    </a>
+                </div>
+
+                <div class="col-lg-6 col-md-8">
+                    <form action="@Url.Action("Index", "Product")" method="get" class="d-flex flex-wrap flex-sm-nowrap gap-2 m-0">
+                        <div class="input-group shadow-clayPressed rounded-pill overflow-hidden bg-[#EFEBF5] border-0 flex-grow-1" style="height: 48px;">
+                            <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="bi bi-search"></i></span>
+                            <input type="text" name="searchString" value="@ViewData["CurrentSearch"]"
+                                   class="form-control bg-transparent border-0 text-dark" placeholder="Tìm tên xe, mã động cơ..." style="box-shadow: none;" />
+                        </div>
+
+                        <div class="shadow-clayCard rounded-pill bg-white px-2 d-flex align-items-center" style="height: 48px;">
+                            <select name="brandFilter" class="form-select border-0 bg-transparent text-dark fw-bold"
+                                    style="box-shadow: none; cursor: pointer; min-width: 160px;"
+                                    asp-items="ViewBag.Brands">
+                                <option value="">Tất cả hãng</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark btn-clay-interactive rounded-pill px-4 fw-bold shadow-clayButton border-0"
+                                style="height: 48px; background: var(--clay-text-primary);">
+                            Lọc
+                        </button>
+                    </form>
+                </div>
+
+                <div class="col-lg-3 text-center text-lg-end d-none d-lg-block">
+                    <a class="btn btn-clay-interactive text-white fw-bold px-4 d-inline-flex align-items-center gap-2 shadow-clayButton border-0"
+                       asp-controller="Cart" asp-action="Index"
+                       style="background: linear-gradient(135deg, var(--clay-pink), #BE185D); border-radius: 20px; height: 48px;">
+                        <i class="bi bi-bag-heart-fill fs-5"></i> Giỏ hàng của bạn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="mt-5 pt-5 pb-4 bg-white shadow-deepClay border-0" style="border-radius: 48px 48px 0 0;">
+        <div class="container text-start">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="clay-title text-dark mb-3"><i class="bi bi-gem text-primary"></i> Hệ thống Đại lộ AutoPremium</h5>
+                    <p class="text-muted small leading-relaxed" style="color: var(--clay-text-muted) !important;">
+                        Chuỗi Showroom siêu xe nhập khẩu chính ngạch lớn nhất Việt Nam. Chúng tôi cam kết cung cấp những cỗ máy vận hành đỉnh cao, đi kèm giải pháp pháp lý và bàn giao độc quyền tận tư dinh cho giới tinh hoa.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="clay-title text-dark mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> Tọa độ Tổng kho Showroom</h5>
+                    <ul class="list-unstyled text-muted small d-flex flex-column gap-2" style="color: var(--clay-text-muted) !important;">
+                        <li><i class="bi bi-building"></i> <strong>Trụ sở chính:</strong> Khu đô thị Phú Mỹ Hưng, Quận 7, TP. Hồ Chí Minh.</li>
+                        <li><i class="bi bi-geo"></i> <strong>Chi nhánh HN:</strong> Đại lộ Võ Nguyên Giáp, Quận Tây Hồ, Hà Nội.</li>
+                        <li><i class="bi bi-telephone"></i> <strong>Hotline đặt lịch tiếp đón:</strong> 1900.88.99.XX (Phục vụ 24/7)</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="clay-title text-dark mb-3"><i class="bi bi-shield-check text-success"></i> Đặc quyền Chủ sở hữu</h5>
+                    <ul class="list-unstyled text-muted small d-flex flex-column gap-2" style="color: var(--clay-text-muted) !important;">
+                        <li><i class="bi bi-check2-circle"></i> Bảo hiểm hàng không quốc tế toàn diện.</li>
+                        <li><i class="bi bi-check2-circle"></i> Quyền tham gia Câu lạc bộ Siêu xe Toàn cầu Gumball.</li>
+                        <li><i class="bi bi-check2-circle"></i> Đội ngũ kỹ sư Maranello/Stuttgart hỗ trợ kỹ thuật tận nơi.</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4 opacity-25" />
+            <div class="text-center small text-muted">
+                &copy; 2026 - <span class="clay-title text-dark">AutoPremium Luxury Corporation</span>. Bảo lưu mọi quyền pháp lý thương hiệu.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <a href="/Chat/Index" class="btn-clay-chat-float d-flex align-items-center justify-content-center text-white text-decoration-none" title="Trò chuyện cùng chuyên viên tư vấn">
+        <i class="bi bi-chat-dots-fill fs-4"></i>
+    </a>
+
+    <style>
+        .btn-clay-chat-float {
+            position: fixed;
+            bottom: 35px;
+            right: 35px;
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, #38BDF8, #2563EB);
+            border-radius: 50%;
+            z-index: 99999;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35), inset 4px 4px 8px rgba(255, 255, 255, 0.35);
+        }
+
+            .btn-clay-chat-float:hover {
+                transform: scale(1.1) translateY(-4px);
+                color: #ffffff !important;
+                box-shadow: 0 14px 30px rgba(37, 99, 235, 0.45), inset 4px 4px 8px rgba(255, 255, 255, 0.5);
+            }
+
+            .btn-clay-chat-float:active {
+                transform: scale(0.92) translateY(1px);
+            }
+    </style>
+</body>
+</html>

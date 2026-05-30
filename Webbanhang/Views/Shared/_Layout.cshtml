@@ -26,28 +26,29 @@
                         <div class="bg-gradient-to-br p-2 text-white d-flex align-items-center justify-content-center shadow-clayButton btn-clay-interactive"
                              style="background: linear-gradient(135deg, var(--clay-accent-light), var(--clay-accent)); border-radius: 16px; width: 42px; height: 42px;">
                             <i class="bi bi-speedometer2 fs-5"></i>
-                        </div>
+                        </div>  
                         <span class="clay-title fs-4 text-dark tracking-tight">AutoPremium</span>
                     </a>
                 </div>
 
                 <div class="col-lg-6 col-md-8">
-                    <form action="@Url.Action("Index", "Product")" method="get" class="d-flex flex-wrap flex-sm-nowrap gap-2 m-0">
+                    <form action="@Url.Action("Index", "Product")" method="get" class="d-flex align-items-center gap-2 m-0 w-100">
+
                         <div class="input-group shadow-clayPressed rounded-pill overflow-hidden bg-[#EFEBF5] border-0 flex-grow-1" style="height: 48px;">
                             <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="bi bi-search"></i></span>
                             <input type="text" name="searchString" value="@ViewData["CurrentSearch"]"
                                    class="form-control bg-transparent border-0 text-dark" placeholder="Tìm tên xe, mã động cơ..." style="box-shadow: none;" />
                         </div>
 
-                        <div class="shadow-clayCard rounded-pill bg-white px-2 d-flex align-items-center" style="height: 48px;">
-                            <select name="brandFilter" class="form-select border-0 bg-transparent text-dark fw-bold"
-                                    style="box-shadow: none; cursor: pointer; min-width: 160px;"
-                                    asp-items="ViewBag.Brands">
-                                <option value="">Tất cả hãng</option>
-                            </select>
+                        <div class="shadow-clayCard rounded-pill bg-white px-2 d-flex align-items-center" style="height: 50px; min-width: 145px; max-width: 180px;">
+                            @await Component.InvokeAsync("BrandFilter", new
+                                {
+                                    selectedId = !string.IsNullOrEmpty(Context.Request.Query["brandFilter"]) ?
+                                     (int?)int.Parse(Context.Request.Query["brandFilter"]) : null
+                                })
                         </div>
 
-                        <button type="submit" class="btn btn-dark btn-clay-interactive rounded-pill px-4 fw-bold shadow-clayButton border-0"
+                        <button type="submit" class="btn btn-dark btn-clay-interactive rounded-pill px-4 fw-bold shadow-clayButton border-0 flex-shrink-0"
                                 style="height: 48px; background: var(--clay-text-primary);">
                             Lọc
                         </button>
@@ -97,7 +98,7 @@
                     </ul>
                 </div>
             </div>
-            <hr class="my-4 opacity-25" />
+            <hr class="my-4 opacity-10">
             <div class="text-center small text-muted">
                 &copy; 2026 - <span class="clay-title text-dark">AutoPremium Luxury Corporation</span>. Bảo lưu mọi quyền pháp lý thương hiệu.
             </div>
@@ -111,6 +112,7 @@
         AOS.init({ duration: 800, once: true });
     </script>
     @await RenderSectionAsync("Scripts", required: false)
+
     <a href="/Chat/Index" class="btn-clay-chat-float d-flex align-items-center justify-content-center text-white text-decoration-none" title="Trò chuyện cùng chuyên viên tư vấn">
         <i class="bi bi-chat-dots-fill fs-4"></i>
     </a>
@@ -138,6 +140,12 @@
             .btn-clay-chat-float:active {
                 transform: scale(0.92) translateY(1px);
             }
+
+        /* Đảm bảo dropdown select không bị bo viền mặc định xấu của Windows */
+        .form-select {
+            padding-right: 2rem !important;
+            background-position: right 0.5rem center !important;
+        }
     </style>
 </body>
 </html>

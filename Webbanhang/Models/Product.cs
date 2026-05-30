@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Webbanhang.Models
 {
@@ -6,19 +7,24 @@ namespace Webbanhang.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Vui lòng nhập tên sản phẩm")]
-        [StringLength(100)]
-        public string? Name { get; set; }
+        [Required(ErrorMessage = "Tên xe không được để trống")]
+        public string Name { get; set; } = string.Empty;
 
-        [Range(0.01, 10000.00, ErrorMessage = "Giá phải nằm trong khoảng từ 0.01 đến 10000")]
+        [Required(ErrorMessage = "Giá xe không được để trống")]
         public decimal Price { get; set; }
 
-        public string? Description { get; set; }
+        public string Description { get; set; } = string.Empty;
+
+        public string? ImageUrl { get; set; } // Ảnh chính
 
         public int CategoryId { get; set; }
+        public Category? Category { get; set; }
 
-        // Tính năng nâng cao: Lưu đường dẫn ảnh dưới dạng chuỗi chuỗi
-        public string? ImageUrl { get; set; }
+        // Navigation property cho ảnh phụ (từ bảng ProductImages)
+        public List<ProductImage>? Images { get; set; }
+
+        // Chứa danh sách URL ảnh để View dễ dàng render (Không lưu trực tiếp cột này vào DB Products)
+        [NotMapped]
         public List<string>? ImageUrls { get; set; }
     }
 }

@@ -9,240 +9,148 @@ namespace Webbanhang.Controllers
     {
         private readonly IProductRepository _productRepository;
         private readonly ICategoryRepository _categoryRepository;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IWebHostEnvironment _env;
 
-        public ProductController(
-            IProductRepository productRepository,
-            ICategoryRepository categoryRepository,
-            IWebHostEnvironment webHostEnvironment)
+        public ProductController(IProductRepository productRepository, ICategoryRepository categoryRepository, IWebHostEnvironment env)
         {
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
-            _webHostEnvironment = webHostEnvironment;
+            _env = env;
         }
 
-        // Load danh sách hãng xe cho layout
-        private void LoadLayoutBrands(int? selectedBrandId = null)
+        // HÀM INDEX - DANH SÁCH SẢN PHẨM VÀ LỌC THEO HÃNG
+        public async Task<IActionResult> Index(int? brandFilter)
         {
-            var categories = _categoryRepository.GetAllCategories();
+            var products = await _productRepository.GetAllAsync();
 
-            ViewBag.Brands = categories.Select(c => new SelectListItem
+            if (brandFilter.HasValue && brandFilter.Value > 0)
             {
-                Value = c.Id.ToString(),
-                Text = c.Name,
-                Selected = selectedBrandId.HasValue && c.Id == selectedBrandId.Value
-            }).ToList();
-        }
-
-        // =========================
-        // DANH SÁCH SẢN PHẨM
-        // =========================
-        public IActionResult Index(string searchString, int? brandFilter)
-        {
-            var products = _productRepository.GetAll();
-
-            if (!string.IsNullOrWhiteSpace(searchString))
-            {
-                products = products.Where(p =>
-                    (p.Name != null && p.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||
-                    (p.Description != null && p.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase)));
+                products = products.Where(p => p.CategoryId == brandFilter.Value).ToList();
             }
 
-            if (brandFilter.HasValue)
-            {
-                products = products.Where(p => p.CategoryId == brandFilter.Value);
-            }
-
-            // Dòng này cực kỳ quan trọng để đổ dữ liệu vào Dropdown trong Layout
-            LoadLayoutBrands(brandFilter);
-
-            ViewData["CurrentSearch"] = searchString;
             return View(products);
         }
 
-        // =========================
-        // CHI TIẾT SẢN PHẨM
-        // =========================
-        public IActionResult Display(int id)
+        // HÀM CHI TIẾT
+        public async Task<IActionResult> Display(int id)
         {
-            var product = _productRepository.GetById(id);
+            var product = await _productRepository.GetByIdAsync(id);
+            if (product == null) return NotFound();
 
-            if (product == null)
-                return NotFound();
-
-            LoadLayoutBrands();
-
+            if (product.Images != null)
+            {
+                product.ImageUrls = product.Images.Select(img => img.Url).ToList();
+            }
             return View(product);
         }
 
-        // =========================
-        // GIAO DIỆN THÊM
-        // =========================
-        public IActionResult Add()
+        // HÀM THÊM - GET
+        public async Task<IActionResult> Add()
         {
-            var categories = _categoryRepository.GetAllCategories();
-
+            var categories = await _categoryRepository.GetAllAsync();
             ViewBag.Categories = new SelectList(categories, "Id", "Name");
-
-            LoadLayoutBrands();
-
             return View();
         }
 
-        // =========================
-        // XỬ LÝ THÊM
-        // =========================
+        // HÀM THÊM - POST
         [HttpPost]
-        public async Task<IActionResult> Add(
-            Product product,
-            IFormFile mainImage,
-            List<IFormFile> subImages)
+        public async Task<IActionResult> Add(Product product, IFormFile mainImage, List<IFormFile> subImages)
         {
             if (ModelState.IsValid)
             {
-                // Ảnh chính
-                if (mainImage != null && mainImage.Length > 0)
-                {
-                    product.ImageUrl = await SaveFile(mainImage);
-                }
+                if (mainImage != null) product.ImageUrl = await SaveImage(mainImage);
 
-                // Ảnh phụ
                 if (subImages != null && subImages.Count > 0)
                 {
-                    product.ImageUrls = new List<string>();
-
+                    product.Images = new List<ProductImage>();
                     foreach (var file in subImages)
                     {
-                        if (file.Length > 0)
-                        {
-                            product.ImageUrls.Add(await SaveFile(file));
-                        }
+                        var url = await SaveImage(file);
+                        product.Images.Add(new ProductImage { Url = url });
                     }
                 }
-
-                _productRepository.Add(product);
-
-                return RedirectToAction("Index");
+                await _productRepository.AddAsync(product);
+                return RedirectToAction(nameof(Index));
             }
-
-            var categories = _categoryRepository.GetAllCategories();
-
-            ViewBag.Categories = new SelectList(
-                categories,
-                "Id",
-                "Name",
-                product.CategoryId);
-
-            LoadLayoutBrands(product.CategoryId);
-
+            var categories = await _categoryRepository.GetAllAsync();
+            ViewBag.Categories = new SelectList(categories, "Id", "Name");
             return View(product);
         }
 
-        // =========================
-        // GIAO DIỆN UPDATE
-        // =========================
-        public IActionResult Update(int id)
+        // HÀM UPDATE - GET
+        public async Task<IActionResult> Update(int id)
         {
-            var product = _productRepository.GetById(id);
+            var product = await _productRepository.GetByIdAsync(id);
+            if (product == null) return NotFound();
 
-            if (product == null)
-                return NotFound();
-
-            var categories = _categoryRepository.GetAllCategories();
-
-            ViewBag.Categories = new SelectList(
-                categories,
-                "Id",
-                "Name",
-                product.CategoryId);
-
-            LoadLayoutBrands(product.CategoryId);
-
+            var categories = await _categoryRepository.GetAllAsync();
+            ViewBag.Categories = new SelectList(categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        // =========================
-        // XỬ LÝ UPDATE
-        // =========================
+        // HÀM UPDATE - POST
         [HttpPost]
-        public async Task<IActionResult> Update(Product product, IFormFile mainImage)
+        public async Task<IActionResult> Update(int id, Product product, IFormFile? mainImage)
         {
+            ModelState.Remove("Category");
+            ModelState.Remove("Images");
+            ModelState.Remove("ImageUrls");
+
             if (ModelState.IsValid)
             {
-                if (mainImage != null && mainImage.Length > 0)
+                try
                 {
-                    product.ImageUrl = await SaveFile(mainImage);
+                    var existingProduct = await _productRepository.GetByIdAsync(product.Id);
+                    if (existingProduct == null) return NotFound();
+
+                    if (mainImage != null) existingProduct.ImageUrl = await SaveImage(mainImage);
+                    else existingProduct.ImageUrl = product.ImageUrl;
+
+                    existingProduct.Name = product.Name;
+                    existingProduct.Price = product.Price;
+                    existingProduct.Description = product.Description;
+                    existingProduct.CategoryId = product.CategoryId;
+
+                    await _productRepository.UpdateAsync(existingProduct);
+                    return RedirectToAction(nameof(Index));
                 }
-
-                _productRepository.Update(product);
-
-                return RedirectToAction("Index");
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError("", "Có lỗi xảy ra: " + ex.Message);
+                }
             }
-
-            var categories = _categoryRepository.GetAllCategories();
-
-            ViewBag.Categories = new SelectList(
-                categories,
-                "Id",
-                "Name",
-                product.CategoryId);
-
-            LoadLayoutBrands(product.CategoryId);
-
+            var categories = await _categoryRepository.GetAllAsync();
+            ViewBag.Categories = new SelectList(categories, "Id", "Name", product.CategoryId);
             return View(product);
         }
 
-        // =========================
-        // GIAO DIỆN XOÁ
-        // =========================
-        public IActionResult Delete(int id)
+        // HÀM XÓA - GET
+        public async Task<IActionResult> Delete(int id)
         {
-            var product = _productRepository.GetById(id);
-
-            if (product == null)
-                return NotFound();
-
-            LoadLayoutBrands();
-
+            var product = await _productRepository.GetByIdAsync(id);
+            if (product == null) return NotFound();
             return View(product);
         }
 
-        // =========================
-        // XỬ LÝ XOÁ
-        // =========================
+        // HÀM XÓA - POST
         [HttpPost, ActionName("DeleteConfirmed")]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            _productRepository.Delete(id);
-
-            return RedirectToAction("Index");
+            await _productRepository.DeleteAsync(id);
+            return RedirectToAction(nameof(Index));
         }
 
-        // =========================
-        // SAVE FILE
-        // =========================
-        private async Task<string> SaveFile(IFormFile file)
+        // HÀM HỖ TRỢ LƯU ẢNH
+        private async Task<string> SaveImage(IFormFile image)
         {
-            var imagesFolder = Path.Combine(
-                _webHostEnvironment.WebRootPath,
-                "images");
-
-            if (!Directory.Exists(imagesFolder))
+            var savePath = Path.Combine(_env.WebRootPath, "images");
+            if (!Directory.Exists(savePath)) Directory.CreateDirectory(savePath);
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(image.FileName);
+            using (var fileStream = new FileStream(Path.Combine(savePath, fileName), FileMode.Create))
             {
-                Directory.CreateDirectory(imagesFolder);
+                await image.CopyToAsync(fileStream);
             }
-
-            var uniqueFileName =
-                Guid.NewGuid().ToString() + "_" + Path.GetFileName(file.FileName);
-
-            var filePath = Path.Combine(imagesFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await file.CopyToAsync(fileStream);
-            }
-
-            return "/images/" + uniqueFileName;
+            return "/images/" + fileName;
         }
     }
 }

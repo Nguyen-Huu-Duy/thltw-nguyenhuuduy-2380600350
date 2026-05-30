@@ -1,114 +1,161 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Webbanhang.Models;
-using Webbanhang.Repositories;
-using Webbanhang.Extensions;
 
 namespace Webbanhang.Controllers
 {
     public class CartController : Controller
     {
-        private readonly IProductRepository _productRepository;
-        private const string CART_KEY = "ShoppingCart";
-
-        public CartController(IProductRepository productRepository)
+        private readonly ApplicationDbContext _context;
+        // Giả lập ID người dùng khi chưa làm tính năng Đăng nhập (Mỗi trình duyệt/session sẽ có 1 chuỗi ngẫu nhiên tách biệt)
+        private string GetCartUserId()
         {
-            _productRepository = productRepository;
+            var session = HttpContext.Session;
+            if (string.IsNullOrEmpty(session.GetString("CartUserId")))
+            {
+                session.SetString("CartUserId", Guid.NewGuid().ToString());
+            }
+            return session.GetString("CartUserId")!;
         }
 
-        // Hiển thị giỏ hàng
+        public CartController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // 1. Hiển thị giỏ hàng từ Database thật
         public IActionResult Index()
         {
-            var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>(CART_KEY) ?? new List<CartItem>();
-            ViewBag.GrandTotal = cart.Sum(item => item.TotalPrice);
-            return View(cart);
+            string userId = GetCartUserId();
+
+            // Lấy danh sách sản phẩm trong giỏ hàng ra kèm theo dữ liệu Product liên kết
+            var cartItems = _context.CartItems
+                                    .Include(c => c.Product)
+                                    .Where(c => c.UserId == userId)
+                                    .ToList();
+
+            ViewBag.GrandTotal = cartItems.Sum(item => item.TotalPrice);
+            return View(cartItems);
         }
 
-        // Thêm vào giỏ
+        // 2. Thêm sản phẩm vào giỏ hàng thật trong Database
         public IActionResult AddToCart(int id, int quantity = 1)
         {
-            var product = _productRepository.GetById(id);
+            var product = _context.Products.Find(id);
             if (product == null) return NotFound();
 
-            var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>(CART_KEY) ?? new List<CartItem>();
-            var cartItem = cart.FirstOrDefault(c => c.Product.Id == id);
+            string userId = GetCartUserId();
+
+            // Tìm xem chiếc xe này đã có trong giỏ hàng của người dùng này chưa
+            var cartItem = _context.CartItems.FirstOrDefault(c => c.UserId == userId && c.ProductId == id);
 
             if (cartItem == null)
             {
-                cart.Add(new CartItem { Product = product, Quantity = quantity });
+                // Nếu chưa có, tạo mới một dòng trong bảng CartItems
+                cartItem = new CartItem
+                {
+                    UserId = userId,
+                    ProductId = id,
+                    Quantity = quantity
+                };
+                _context.CartItems.Add(cartItem);
             }
             else
             {
+                // Nếu có rồi, cộng dồn số lượng
                 cartItem.Quantity += quantity;
             }
 
-            HttpContext.Session.SetObjectAsJson(CART_KEY, cart);
+            _context.SaveChanges();
             return RedirectToAction("Index");
         }
 
-        // Xóa khỏi giỏ
+        // 3. Xóa sản phẩm khỏi giỏ hàng thật trong Database
         public IActionResult RemoveFromCart(int id)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>(CART_KEY) ?? new List<CartItem>();
-            var cartItem = cart.FirstOrDefault(c => c.Product.Id == id);
+            string userId = GetCartUserId();
+
+            // Tìm sản phẩm dựa trên ProductId và UserId để đảm bảo xóa đúng giỏ hàng
+            var cartItem = _context.CartItems.FirstOrDefault(c => c.UserId == userId && c.ProductId == id);
 
             if (cartItem != null)
             {
-                cart.Remove(cartItem);
+                _context.CartItems.Remove(cartItem);
+                _context.SaveChanges();
             }
 
-            HttpContext.Session.SetObjectAsJson(CART_KEY, cart);
             return RedirectToAction("Index");
         }
 
-        // Trang Checkout
+        // 4. Trang Checkout (Hiển thị form lập hợp đồng)
         public IActionResult Checkout()
         {
-            var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>(CART_KEY) ?? new List<CartItem>();
-            if (!cart.Any()) return RedirectToAction("Index", "Product");
+            string userId = GetCartUserId();
+            var cartItems = _context.CartItems.Include(c => c.Product).Where(c => c.UserId == userId).ToList();
+
+            if (!cartItems.Any()) return RedirectToAction("Index", "Product");
 
             var order = new Order
             {
-                TotalOrderAmount = cart.Sum(item => item.TotalPrice)
+                TotalOrderAmount = cartItems.Sum(item => item.TotalPrice)
             };
             return View(order);
         }
 
+        // 5. Xử lý lưu Hóa đơn & Chi tiết Đơn hàng vào Database thật khi bấm đặt mua
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Checkout(Order order)
         {
-            var cart = HttpContext.Session.GetObjectFromJson<List<CartItem>>("ShoppingCart") ?? new List<CartItem>();
+            string userId = GetCartUserId();
 
-            // Kiểm tra giỏ hàng trống
-            if (!cart.Any()) return RedirectToAction("Index", "Product");
+            // Lấy lại giỏ hàng thật từ database ra
+            var cartItems = _context.CartItems.Include(c => c.Product).Where(c => c.UserId == userId).ToList();
+
+            if (!cartItems.Any()) return RedirectToAction("Index", "Product");
 
             if (ModelState.IsValid)
             {
                 order.OrderDate = DateTime.Now;
-                order.TotalOrderAmount = cart.Sum(item => item.TotalPrice);
+                order.TotalOrderAmount = cartItems.Sum(item => item.TotalPrice);
 
-                order.OrderItems = cart.Select(c => new OrderDetail
+                // Thêm đơn hàng chính (Order) vào context trước để sinh ra Order.Id tự động
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync();
+
+                // Duyệt qua từng sản phẩm trong giỏ hàng để chuyển thành Chi tiết đơn hàng (OrderDetail)
+                foreach (var item in cartItems)
                 {
-                    ProductId = c.Product.Id,
-                    Quantity = c.Quantity,
-                    Price = c.Product.Price
-                }).ToList();
+                    var orderDetail = new OrderDetail
+                    {
+                        OrderId = order.Id, // Link chính xác tới đơn hàng vừa tạo ở trên
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity,
+                        Price = item.Product?.Price ?? 0
+                    };
+                    _context.OrderDetails.Add(orderDetail);
+                }
 
-                // [CODE LƯU DB Ở ĐÂY]
+                // Xóa sạch giỏ hàng trong database sau khi đã đặt hàng thành công
+                _context.CartItems.RemoveRange(cartItems);
+                await _context.SaveChangesAsync();
 
-                HttpContext.Session.Remove("ShoppingCart");
                 return View("OrderSuccess", order);
             }
 
-            // Đảm bảo dữ liệu được gán lại nếu model không hợp lệ
-            order.OrderItems = cart.Select(c => new OrderDetail
+            // Nếu dữ liệu nhập vào form không hợp lệ, nạp lại danh sách để hiển thị lại View lỗi
+            order.OrderItems = cartItems.Select(c => new OrderDetail
             {
-                ProductId = c.Product.Id,
+                ProductId = c.ProductId,
                 Quantity = c.Quantity,
-                Price = c.Product.Price
+                Price = c.Product?.Price ?? 0,
+                Product = c.Product
             }).ToList();
 
-            // FIX CS0161: Luôn trả về view nếu không rơi vào các trường hợp trên
             return View(order);
         }
     }

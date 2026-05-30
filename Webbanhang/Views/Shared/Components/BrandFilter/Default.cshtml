@@ -1,0 +1,11 @@
+﻿@model List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+
+<select name="brandFilter" class="form-select bg-transparent border-0 text-dark fw-semibold"
+        style="box-shadow: none; cursor: pointer;"
+        onchange="this.form.submit()">
+    <option value="">Tất cả hãng</option>
+    @foreach (var item in Model)
+    {
+        <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+    }
+</select>  

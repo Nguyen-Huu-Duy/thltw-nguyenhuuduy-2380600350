@@ -1,4 +1,7 @@
 ﻿@model IEnumerable<Webbanhang.Models.Product>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
 @{
     ViewData["Title"] = "Showroom Siêu Xe Thượng Lưu";
 }
@@ -39,10 +42,14 @@
             </div>
 
             <div class="col-xl-2 col-lg-4 text-center text-lg-end">
-                <a asp-action="Add" class="btn text-white btn-clay-interactive px-3 py-2 shadow-clayButton border-0 w-100 d-flex align-items-center justify-content-center gap-2" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); border-radius: 18px; font-weight: 700; height: 58px;">
-                    <i class="bi bi-plus-lg fs-5"></i>
-                    <span style="font-size: 1rem;">Ký gửi xe</span>
-                </a>
+                @* CHỈ ADMIN MỚI THẤY NÚT KÝ GỬI (THÊM) XE MỚI *@
+                @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                {
+                    <a asp-action="Add" class="btn text-white btn-clay-interactive px-3 py-2 shadow-clayButton border-0 w-100 d-flex align-items-center justify-content-center gap-2" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); border-radius: 18px; font-weight: 700; height: 58px;">
+                        <i class="bi bi-plus-lg fs-5"></i>
+                        <span style="font-size: 1rem;">Ký gửi xe</span>
+                    </a>
+                }
             </div>
         </div>
     </div>
@@ -82,13 +89,23 @@
                                 @item.Description
                             </p>
                             <div class="border-top pt-3">
-                                <a href="@Url.Action("AddToCart", "Cart", new { id = item.Id })" class="btn text-white w-100 mb-2 d-flex align-items-center justify-content-center gap-2 btn-clay-interactive shadow-clayButton border-0" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); border-radius: 16px; padding: 10px; font-weight: 600; font-size: 0.9rem;">
-                                    <i class="bi bi-shield-check fs-5"></i> Đặt cọc sở hữu xe
-                                </a>
+                                @* NÚT ĐẶT CỌC: HIỂN THỊ CHO KHÁCH HÀNG (HOẶC KHI CHƯA PHẢI ADMIN) *@
+                                @if (!User.IsInRole("Admin"))
+                                {
+                                    <a href="@Url.Action("AddToCart", "Cart", new { id = item.Id })" class="btn text-white w-100 mb-2 d-flex align-items-center justify-content-center gap-2 btn-clay-interactive shadow-clayButton border-0" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); border-radius: 16px; padding: 10px; font-weight: 600; font-size: 0.9rem;">
+                                        <i class="bi bi-shield-check fs-5"></i> Đặt cọc sở hữu xe
+                                    </a>
+                                }
+
                                 <div class="d-flex justify-content-between gap-2">
                                     <a asp-action="Display" asp-route-id="@item.Id" class="btn btn-light text-secondary btn-clay-interactive flex-fill py-1.5 shadow-sm border-0 bg-white" style="border-radius: 10px; font-size: 0.8rem; font-weight: 600;"><i class="bi bi-eye"></i> Xem</a>
-                                    <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-warning btn-clay-interactive flex-fill py-1.5" style="border-radius: 10px; font-size: 0.8rem; font-weight: 600;"><i class="bi bi-pencil"></i> Sửa</a>
-                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-clay-interactive flex-fill py-1.5" style="border-radius: 10px; font-size: 0.8rem; font-weight: 600;"><i class="bi bi-trash"></i> Xóa</a>
+
+                                    @* CẶP NÚT SỬA/XÓA: CHỈ CÓ QUẢN TRỊ VIÊN MỚI ĐƯỢC PHÉP THẤY *@
+                                    @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-outline-warning btn-clay-interactive flex-fill py-1.5" style="border-radius: 10px; font-size: 0.8rem; font-weight: 600;"><i class="bi bi-pencil"></i> Sửa</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-clay-interactive flex-fill py-1.5" style="border-radius: 10px; font-size: 0.8rem; font-weight: 600;"><i class="bi bi-trash"></i> Xóa</a>
+                                    }
                                 </div>
                             </div>
                         </div>

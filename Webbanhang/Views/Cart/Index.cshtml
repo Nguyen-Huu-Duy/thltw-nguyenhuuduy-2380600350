@@ -1,43 +1,74 @@
 ﻿@model IEnumerable<Webbanhang.Models.CartItem>
 @{
-    ViewData["Title"] = "Đơn Đặt Học Siêu Xe";
+    ViewData["Title"] = "Đơn Đặt Cọc Siêu Xe Đặc Quyền";
 }
 
-<div class="container mt-4 animate__animated animate__fadeIn">
+<div class="container mt-5" data-aos="fade-up" data-aos-duration="1000">
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="p-4 bg-white rounded-4 shadow-sm mb-4">
-                <h3 class="fw-bold text-dark mb-4"><i class="bi bi-cart-check text-primary"></i> Phiếu đặt hàng của bạn</h3>
+            <div class="auth-clay-card p-4 bg-white bg-opacity-95 shadow-deepClay position-relative overflow-hidden mb-4" style="border-radius: 36px; backdrop-filter: blur(20px);">
+
+                <div class="glow-line"></div>
+
+                <div class="d-flex align-items-center gap-3 mb-4 ps-2">
+                    <div class="d-inline-flex p-3 bg-primary bg-opacity-10 text-primary shadow-clayButton" style="border-radius: 16px; width: 48px; height: 48px; align-items: center; justify-content: center;">
+                        <i class="bi bi-cart-check-fill fs-4 animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h3 class="clay-title text-dark fw-bold mb-0 tracking-tight" style="font-size: 1.5rem;">Bộ Sưu Tập Đặt Cọc</h3>
+                        <p class="text-muted small mb-0">Danh sách các siêu phẩm đang chờ ngài lập hợp đồng</p>
+                    </div>
+                </div>
 
                 @if (!Model.Any())
                 {
-                    <div class="text-center py-5">
-                        <i class="bi bi-emoji-frown display-1 text-muted"></i>
-                        <h4 class="mt-3 fw-bold text-secondary">Bạn chưa chọn chiếc xe nào!</h4>
-                        <a href="@Url.Action("Index","Product")" class="btn btn-primary rounded-pill px-4 mt-3">Quay lại Showroom chọn xe</a>
+                    <div class="text-center py-5" data-aos="zoom-in">
+                        <div class="d-inline-flex p-4 bg-light rounded-circle text-muted mb-3 shadow-clayPressed" style="width: 90px; height: 90px; align-items: center; justify-content: center;">
+                            <i class="bi bi-emoji-frown display-5"></i>
+                        </div>
+                        <h4 class="fw-bold text-secondary">Bộ sưu tập của ngài đang trống!</h4>
+                        <p class="text-muted small">Vui lòng quay lại showroom để lựa chọn những mẫu chiến mã ưng ý nhất.</p>
+                        <a href="@Url.Action("Index","Product")" class="btn btn-dark btn-clay-interactive rounded-pill px-4 mt-2 shadow-clayButton border-0" style="background: linear-gradient(135deg, var(--clay-accent), #1E1B4B);">
+                            <i class="bi bi-arrow-left me-2"></i> Trở Lại Showroom
+                        </a>
                     </div>
                 }
                 else
                 {
-                    @foreach (var item in Model)
-                    {
-                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between p-3 mb-3 bg-light rounded-3 border transition-all" style="transition: transform 0.2s;">
-                            <div class="d-flex align-items-center w-100 flex-column flex-sm-row text-center text-sm-start">
-                                <img src="@item.Product.ImageUrl" class="rounded-3 border object-fit-cover me-sm-4 mb-3 mb-sm-0" style="width: 120px; height: 80px; object-fit: cover;" />
-                                <div>
-                                    <h5 class="fw-bold text-dark mb-1">@item.Product.Name</h5>
-                                    <p class="text-danger mb-0 fw-bold">Giá bán: $@string.Format("{0:N0}", item.Product.Price)</p>
-                                    <span class="badge bg-secondary">Số lượng: @item.Quantity chiếc</span>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var item in Model)
+                        {
+                            <div class="luxury-item-row d-flex flex-column flex-sm-row align-items-center justify-content-between p-3 bg-[#FBF9FE] border-0 shadow-clayPressed" style="border-radius: 24px;">
+                                <div class="d-flex align-items-center w-100 flex-column flex-sm-row text-center text-sm-start gap-3">
+                                    <div class="position-relative overflow-hidden rounded-4 shadow-sm" style="width: 140px; height: 90px; flex-shrink: 0;">
+                                        <img src="@item.Product.ImageUrl" class="w-100 h-100 object-fit-cover" style="object-fit: cover;" />
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <h5 class="fw-bold text-dark mb-1 tracking-tight">@item.Product.Name</h5>
+                                        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mt-1">
+                                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2 py-1 font-monospace" style="font-size: 0.78rem;">
+                                                Giá niêm yết: $@string.Format("{0:N0}", item.Product.Price)
+                                            </span>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1 fw-bold" style="font-size: 0.78rem;">
+                                                Số lượng: @item.Quantity chiếc
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-sm-end w-100 mt-3 mt-sm-0 d-flex flex-row flex-sm-column justify-content-between align-items-center align-items-sm-end gap-sm-2 pt-2 pt-sm-0 border-top border-sm-top-0 border-light" style="min-width: 150px;">
+                                    <div class="d-flex flex-column text-start text-sm-end">
+                                        <span class="text-muted small d-none d-sm-block">Thành tiền</span>
+                                        <span class="fs-5 fw-bold text-dark tracking-tight font-monospace">$@string.Format("{0:N0}", item.TotalPrice)</span>
+                                    </div>
+                                    <a href="@Url.Action("RemoveFromCart", "Cart", new { id = item.Product.Id })" class="btn btn-sm btn-outline-danger btn-clay-danger rounded-pill px-3 py-1 shadow-sm border-0 bg-white" style="font-size: 0.82rem;">
+                                        <i class="bi bi-trash-fill me-1"></i> Hủy chọn
+                                    </a>
                                 </div>
                             </div>
-                            <div class="text-sm-end w-100 mt-3 mt-sm-0 d-flex flex-row flex-sm-column justify-content-between align-items-center align-items-sm-end">
-                                <span class="fs-5 fw-bold text-primary mb-sm-2">$@string.Format("{0:N0}", item.TotalPrice)</span>
-                                <a href="@Url.Action("RemoveFromCart", "Cart", new { id = item.Product.Id })" class="btn btn-sm btn-outline-danger rounded-pill px-3">
-                                    <i class="bi bi-trash"></i> Hủy chọn
-                                </a>
-                            </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 }
             </div>
         </div>
@@ -45,26 +76,101 @@
         @if (Model.Any())
         {
             <div class="col-lg-4">
-                <div class="card border-0 rounded-4 shadow-sm p-4 bg-white position-sticky" style="top: 120px;">
-                    <h4 class="fw-bold text-dark mb-4">Chi phí đầu tư</h4>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Tổng giá trị xe:</span>
-                        <span class="fw-semibold text-dark">$@string.Format("{0:N0}", ViewBag.GrandTotal)</span>
+                <div class="auth-clay-card p-4 bg-white bg-opacity-95 shadow-deepClay position-sticky" style="border-radius: 36px; top: 110px; backdrop-filter: blur(20px);">
+                    <h4 class="fw-bold text-dark mb-4 tracking-tight" style="font-size: 1.25rem;"><i class="bi bi-receipt-cutoff text-muted me-1"></i> Nghĩa Vụ Tài Chính</h4>
+
+                    <div class="d-flex justify-content-between mb-3 ps-1">
+                        <span class="text-muted small">Tổng giá trị sản phẩm:</span>
+                        <span class="fw-bold text-dark font-monospace">$@string.Format("{0:N0}", ViewBag.GrandTotal)</span>
                     </div>
-                    <div class="d-flex justify-content-between mb-3">
-                        <span class="text-muted">Phí bảo hiểm vận chuyển:</span>
-                        <span class="text-success fw-semibold">Miễn phí (VIP)</span>
+
+                    <div class="d-flex justify-content-between mb-3 ps-1 align-items-center">
+                        <span class="text-muted small">Phí đặc quyền bàn giao:</span>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill fw-bold" style="font-size: 0.75rem;">Miễn phí (VIP)</span>
                     </div>
-                    <hr />
-                    <div class="d-flex justify-content-between mb-4 align-items-center">
-                        <span class="fs-5 fw-bold text-dark">Tổng cộng:</span>
-                        <span class="fs-3 fw-bold text-danger">$@string.Format("{0:N0}", ViewBag.GrandTotal)</span>
+
+                    <hr class="my-3 border-secondary border-opacity-10" />
+
+                    <div class="d-flex justify-content-between mb-4 align-items-center ps-1">
+                        <span class="fs-6 fw-bold text-dark">Tổng cộng:</span>
+                        <span class="fs-3 fw-bold text-danger tracking-tight font-monospace">$@string.Format("{0:N0}", ViewBag.GrandTotal)</span>
                     </div>
-                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-primary w-100 py-3 rounded-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
-                        Lập hợp đồng mua xe <i class="bi bi-arrow-right-short fs-4"></i>
+
+                    <a href="@Url.Action("Checkout", "Cart")" class="btn btn-dark btn-clay-interactive w-100 py-3 rounded-pill fw-bold shadow-clayButton border-0 d-flex align-items-center justify-content-center gap-2"
+                       style="background: linear-gradient(135deg, var(--clay-pink), #BE185D); min-height: 52px;">
+                        Lập Hợp Đồng Sở Hữu <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
                     </a>
                 </div>
             </div>
         }
     </div>
 </div>
+
+<style>
+    /* Hiệu ứng di chuột dòng sản phẩm mềm mại */
+    .luxury-item-row {
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+        .luxury-item-row:hover {
+            transform: translateY(-2px);
+            background-color: #FFFFFF !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), inset 0 2px 4px 0 rgba(255,255,255,1) !important;
+        }
+
+    /* Tinh chỉnh nút hủy chọn nhỏ gọn tinh tế */
+    .btn-clay-danger {
+        color: #DC3545;
+        box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05), 2px 2px 8px rgba(220,53,69,0.1);
+        transition: all 0.2s ease;
+    }
+
+        .btn-clay-danger:hover {
+            background-color: #DC3545 !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2) !important;
+        }
+
+    /* Đồng bộ hiệu ứng mạch sáng chạy qua thẻ */
+    .glow-line {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+        transform: skewX(-20deg);
+        animation: sweep 5s infinite ease-in-out;
+        pointer-events: none;
+    }
+
+    @@keyframes sweep {
+        0% {
+            left: -100%;
+        }
+
+        25% {
+            left: 150%;
+        }
+
+        100% {
+            left: 150%;
+        }
+    }
+
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.08);
+            opacity: 0.9;
+        }
+    }
+</style>

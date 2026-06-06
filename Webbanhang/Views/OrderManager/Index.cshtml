@@ -1,0 +1,78 @@
+﻿@model IEnumerable<Webbanhang.Models.Order>
+@{
+    ViewData["Title"] = "Hệ Thống Quản Trị Đơn Đặt Cọc";
+}
+
+<div class="container mt-5" data-aos="fade-up">
+    <div class="auth-clay-card p-4 bg-white shadow-deepClay mb-4" style="border-radius: 28px;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-inline-flex p-3 bg-dark text-white shadow-clayButton" style="border-radius: 16px; width: 50px; height: 50px; align-items: center; justify-content: center;">
+                <i class="bi bi-person-badge-fill fs-4"></i>
+            </div>
+            <div>
+                <h3 class="clay-title text-dark fw-bold mb-0 tracking-tight">Hồ Sơ Đặt Cọc Siêu Xe</h3>
+                <p class="text-muted small mb-0">Hệ thống quản lý thông tin khách hàng và điều phối bàn giao đặc quyền.</p>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center bg-white shadow-deepClay" style="border-radius: 28px;">
+            <div class="d-inline-flex p-3 bg-light rounded-circle text-muted mb-3 shadow-clayPressed" style="width: 70px; height: 70px; align-items: center; justify-content: center;">
+                <i class="bi bi-folder-x fs-3"></i>
+            </div>
+            <h5 class="fw-bold text-secondary">Chưa có hồ sơ đặt cọc nào được ghi nhận!</h5>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-4">
+            @foreach (var order in Model)
+            {
+                <div class="auth-clay-card p-4 bg-white shadow-deepClay position-relative overflow-hidden" style="border-radius: 28px;">
+                    <div class="position-absolute top-0 start-0 h-100 bg-primary opacity-10" style="width: 6px;"></div>
+
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4 border-end border-light">
+                            <span class="badge bg-dark bg-opacity-10 text-dark mb-2 font-monospace" style="font-size: 0.75rem;">Mã hồ sơ: #@order.Id</span>
+                            <h5 class="fw-bold text-dark mb-1"><i class="bi bi-person-fill text-muted me-1"></i> @order.CustomerName</h5>
+                            <p class="text-muted small mb-1"><i class="bi bi-telephone-fill text-muted me-1"></i> @order.Phone</p>
+                            <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-muted me-1"></i> @order.Address</p>
+                        </div>
+
+                        <div class="col-md-5">
+                            <span class="text-muted small d-block mb-2 fw-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.7rem;">Siêu xe đặt mua</span>
+                            <div class="d-flex flex-column gap-2">
+                                @if (order.OrderItems != null)
+                                {
+                                    foreach (var detail in order.OrderItems)
+                                    {
+                                        <div class="d-flex align-items-center justify-content-between bg-light p-2 rounded-3 shadow-clayPressed" style="font-size: 0.88rem;">
+                                            <span class="fw-bold text-dark">@detail.Product?.Name</span>
+                                            <span class="badge bg-secondary rounded-pill font-monospace">x@detail.Quantity</span>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-md-end d-flex flex-row flex-md-column justify-content-between align-items-center align-items-md-end gap-2">
+                            <div class="text-start text-md-end">
+                                <span class="text-muted small d-block" style="font-size: 0.75rem;">Tổng giá trị</span>
+                                <span class="fs-4 fw-bold text-danger font-monospace">$@string.Format("{0:N0}", order.TotalOrderAmount)</span>
+                                <small class="text-muted d-block" style="font-size: 0.7rem;">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+
+                            <form asp-action="DeleteOrder" asp-route-id="@order.Id" method="post" onsubmit="return confirm('Xác nhận đã bàn giao xe và đóng hồ sơ này?')">
+                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1.5 fw-bold shadow-sm" style="font-size: 0.8rem;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Hoàn tất bàn giao
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

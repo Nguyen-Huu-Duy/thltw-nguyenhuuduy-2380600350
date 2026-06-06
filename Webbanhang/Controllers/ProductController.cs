@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization; // 1. Thư viện bắt buộc để dùng phân quyền
 using Webbanhang.Models;
 using Webbanhang.Repositories;
 
 namespace Webbanhang.Controllers
 {
+    [Authorize] // Ép buộc phải Đăng nhập mới được vào các hàm trong Controller này
     public class ProductController : Controller
     {
         private readonly IProductRepository _productRepository;
@@ -17,6 +19,10 @@ namespace Webbanhang.Controllers
             _categoryRepository = categoryRepository;
             _env = env;
         }
+
+        // =================================================================
+        // QUYỀN TRUY CẬP: TẤT CẢ TÀI KHOẢN ĐÃ ĐĂNG NHẬP
+        // =================================================================
 
         // HÀM INDEX - DANH SÁCH SẢN PHẨM VÀ LỌC THEO HÃNG
         public async Task<IActionResult> Index(int? brandFilter)
@@ -44,7 +50,12 @@ namespace Webbanhang.Controllers
             return View(product);
         }
 
+        // =================================================================
+        // QUYỀN TRUY CẬP: CHỈ DÀNH RIÊNG CHO QUẢN TRỊ VIÊN (ADMIN)
+        // =================================================================
+
         // HÀM THÊM - GET
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add()
         {
             var categories = await _categoryRepository.GetAllAsync();
@@ -54,6 +65,7 @@ namespace Webbanhang.Controllers
 
         // HÀM THÊM - POST
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Add(Product product, IFormFile mainImage, List<IFormFile> subImages)
         {
             if (ModelState.IsValid)
@@ -78,6 +90,7 @@ namespace Webbanhang.Controllers
         }
 
         // HÀM UPDATE - GET
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id)
         {
             var product = await _productRepository.GetByIdAsync(id);
@@ -90,6 +103,7 @@ namespace Webbanhang.Controllers
 
         // HÀM UPDATE - POST
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, Product product, IFormFile? mainImage)
         {
             ModelState.Remove("Category");
@@ -125,6 +139,7 @@ namespace Webbanhang.Controllers
         }
 
         // HÀM XÓA - GET
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var product = await _productRepository.GetByIdAsync(id);
@@ -134,6 +149,7 @@ namespace Webbanhang.Controllers
 
         // HÀM XÓA - POST
         [HttpPost, ActionName("DeleteConfirmed")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _productRepository.DeleteAsync(id);

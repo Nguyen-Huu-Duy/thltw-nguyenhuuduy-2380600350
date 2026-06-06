@@ -1,30 +1,29 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Webbanhang.Models;
 
 namespace Webbanhang.Controllers
 {
+    [Authorize] // Ép buộc người dùng đăng nhập mới được thao tác với Giỏ hàng & Đặt cọc
     public class CartController : Controller
     {
         private readonly ApplicationDbContext _context;
-        // Giả lập ID người dùng khi chưa làm tính năng Đăng nhập (Mỗi trình duyệt/session sẽ có 1 chuỗi ngẫu nhiên tách biệt)
-        private string GetCartUserId()
-        {
-            var session = HttpContext.Session;
-            if (string.IsNullOrEmpty(session.GetString("CartUserId")))
-            {
-                session.SetString("CartUserId", Guid.NewGuid().ToString());
-            }
-            return session.GetString("CartUserId")!;
-        }
 
         public CartController(ApplicationDbContext context)
         {
             _context = context;
+        }
+
+        // Hàm lấy Id của User đang đăng nhập trong hệ thống Identity chuẩn chỉnh
+        private string GetCartUserId()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         }
 
         // 1. Hiển thị giỏ hàng từ Database thật
@@ -118,10 +117,18 @@ namespace Webbanhang.Controllers
 
             if (!cartItems.Any()) return RedirectToAction("Index", "Product");
 
+            // Loại bỏ kiểm tra tự động các bảng liên kết để tránh lỗi ModelState không hợp lệ
+            ModelState.Remove("OrderDetails");
+            ModelState.Remove("OrderItems");
+            ModelState.Remove("ApplicationUser");
+
             if (ModelState.IsValid)
             {
                 order.OrderDate = DateTime.Now;
                 order.TotalOrderAmount = cartItems.Sum(item => item.TotalPrice);
+
+                // 🛠️ SỬA LỖI TẠI ĐÂY: Comment hoặc xóa bỏ dòng gán UserId dưới đây
+                // order.UserId = userId; 
 
                 // Thêm đơn hàng chính (Order) vào context trước để sinh ra Order.Id tự động
                 _context.Orders.Add(order);
@@ -144,7 +151,8 @@ namespace Webbanhang.Controllers
                 _context.CartItems.RemoveRange(cartItems);
                 await _context.SaveChangesAsync();
 
-                return View("OrderSuccess", order);
+                // Trả về đúng View "OrderCompleted" mà Duy đã coding ở trên
+                return View("OrderCompleted", order);
             }
 
             // Nếu dữ liệu nhập vào form không hợp lệ, nạp lại danh sách để hiển thị lại View lỗi

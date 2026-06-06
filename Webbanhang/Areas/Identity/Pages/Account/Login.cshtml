@@ -1,0 +1,139 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Đăng nhập đặc quyền";
+}
+
+<div class="row justify-content-center align-items-center minimum-vh-75" data-aos="fade-up" data-aos-duration="1000">
+    <div class="col-md-5">
+        <div class="auth-clay-card p-5 shadow-deepClay bg-white bg-opacity-90 position-relative overflow-hidden" style="border-radius: 36px; backdrop-filter: blur(20px);">
+
+            <div class="glow-line"></div>
+
+            <div class="text-center mb-4">
+                <div class="d-inline-flex p-3 bg-primary bg-opacity-10 text-primary mb-3 shadow-clayButton" style="border-radius: 20px; width: 60px; height: 60px; align-items: center; justify-content: center;">
+                    <i class="bi bi-shield-lock-fill fs-3 animate-pulse"></i>
+                </div>
+                <h3 class="clay-title text-dark fw-bold tracking-tight">Đăng Nhập Hệ Thống</h3>
+                <p class="text-muted small">Chào mừng quý khách trở lại với AutoPremium</p>
+            </div>
+
+            <form id="account" method="post" class="d-flex flex-column gap-3">
+                <div asp-validation-summary="ModelOnly" class="text-danger small" role="alert"></div>
+
+                <div class="form-group">
+                    <label asp-for="Input.Email" class="form-label text-dark fw-semibold small ps-2"><i class="bi bi-envelope me-1"></i> Email nhận diện</label>
+                    <div class="input-group shadow-clayPressed rounded-pill overflow-hidden bg-[#EFEBF5] border-0 px-2" style="height: 50px; align-items: center;">
+                        <span class="text-muted ps-2"><i class="bi bi-person"></i></span>
+                        <input asp-for="Input.Email" class="form-control bg-transparent border-0 text-dark h-100 style-input" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    </div>
+                    <span asp-validation-for="Input.Email" class="text-danger error-text ps-2"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.Password" class="form-label text-dark fw-semibold small ps-2"><i class="bi bi-key me-1"></i> Mật khẩu bảo mật</label>
+                    <div class="input-group shadow-clayPressed rounded-pill overflow-hidden bg-[#EFEBF5] border-0 px-2" style="height: 50px; align-items: center;">
+                        <span class="text-muted ps-2"><i class="bi bi-lock"></i></span>
+                        <input asp-for="Input.Password" class="form-control bg-transparent border-0 text-dark h-100 style-input" autocomplete="current-password" aria-required="true" placeholder="••••••••" />
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger error-text ps-2"></span>
+                </div>
+
+                <div class="checkbox mt-1 ps-2 d-flex align-items-center gap-2">
+                    <input class="form-check-input shadow-clayPressed m-0" style="width: 18px; height: 18px; border-radius: 6px;" asp-for="Input.RememberMe" />
+                    <label asp-for="Input.RememberMe" class="form-check-label text-muted small fw-medium cursor-pointer">
+                        Duy trì trạng thái đăng nhập trên thiết bị này
+                    </label>
+                </div>
+
+                <button id="login-submit" type="submit" class="btn btn-dark btn-clay-interactive w-100 rounded-pill fw-bold shadow-clayButton border-0 mt-3 position-relative overflow-hidden"
+                        style="height: 52px; background: linear-gradient(135deg, var(--clay-accent), #1E1B4B);">
+                    Đăng Nhập Khách Hàng <i class="bi bi-arrow-right-short fs-5 ms-1"></i>
+                </button>
+
+                <div class="text-center mt-3 d-flex flex-column gap-2">
+                    <a id="forgot-password" asp-page="./ForgotPassword" class="text-decoration-none text-muted small hover-link">Quên mật khẩu bảo mật?</a>
+                    <span class="text-muted small">Chưa có thẻ thành viên? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-primary fw-bold text-decoration-none hover-link">Đăng ký ngay</a></span>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    .minimum-vh-75 {
+        min-height: 70vh;
+    }
+
+    .style-input:focus {
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    /* Hiệu ứng Link mượt mà */
+    .hover-link {
+        transition: all 0.2s ease;
+    }
+
+        .hover-link:hover {
+            color: var(--clay-accent) !important;
+            transform: translateY(-1px);
+        }
+
+    /* Hiệu ứng Pulse nhẹ cho biểu trưng */
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.08);
+            opacity: 0.8;
+        }
+    }
+
+    /* Đường quét sáng tinh tế chạy qua Card khi load */
+    .glow-line {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+        transform: skewX(-25deg);
+        animation: sweep 4s infinite ease-in-out;
+    }
+
+    @@keyframes sweep {
+        0% {
+            left: -100%;
+        }
+
+        30% {
+            left: 150%;
+        }
+
+        100% {
+            left: 150%;
+        }
+    }
+
+    .error-text {
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+</style>
